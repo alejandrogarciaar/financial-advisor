@@ -1,6 +1,7 @@
 """Plan de compra y venta del usuario (`portfolio_data/plan_compra_venta.json`) — cómputo puro.
 
-El plan lo definió el usuario (pegado el 2026-11-25, 80 M COP repartidos en 8 CDIs de la BVC).
+El plan lo definió el usuario (pegado el 2026-11-25, 80 M COP repartidos en 8 CDIs de la BVC;
+capital subido a 200 M el 2026-11-26 — siempre se lee de `capital_total`).
 Acá solo se traduce a números: cuántas acciones comprar por ticker con el capital asignado, y en
 qué precios en COP caen los tramos de venta y las recompras para promediar a la baja según el costo promedio
 real (P) de cada posición. NO es una señal validada fuera de muestra: son reglas del usuario.
@@ -167,10 +168,33 @@ def cycle_cash(plan: dict, purchases, sales) -> float:
     return max(proceeds - spent, 0.0)
 
 
-def reinvest_plan(plan: dict, mode: str, cash: float, prices: dict, held: dict) -> list[dict]:
+def rebuy_levels(plan: dict, ticker: str, reference_cop: float, budget_cop: float,
+                 current_price: float | None) -> list[dict]:
+    """Niveles de recompra de una acción del plan que se vendió COMPLETA (regla del usuario,
+    2026-11-30): los mismos multiplicadores de `average_down` de ese ticker, pero sobre el precio
+    de salida neto (`reference_cop`, ver `buy_ceiling_summary()`) en vez del costo promedio, y con
+    `budget_cop` (su monto objetivo) repartido según el % de cada nivel. Acciones enteras con
+    comisión incluida."""
+    out = []
+    for mult, pct in plan["sale_plan"]["by_ticker"].get(ticker, {}).get("average_down", []):
+        price = reference_cop * mult
+        amount = budget_cop * pct / 100
+        n = shares_for_budget(amount, price) or 0
+        out.append({
+            "mult": mult, "pct": pct, "price_cop": price, "amount_cop": amount, "shares": n,
+            "cost_cop": n * price + commission_cop(n * price) if n else 0.0,
+            "distance": (price / current_price - 1) if current_price else None,
+            "reached": (current_price <= price) if current_price else None,
+        })
+    return out
+
+
+def reinvest_plan(plan: dict, mode: str, cash: float, prices: dict, held: dict,
+                  waiting: frozenset | set = frozenset()) -> list[dict]:
     """Reparte `cash` en acciones enteras hacia los pesos objetivo, empezando por la acción más
-    por debajo de su peso. El objetivo se mide sobre el valor ACTUAL del plan (posiciones a precio
-    de hoy + efectivo), no sobre los 80 M iniciales, para que las ganancias también se repartan."""
+    por debajo de su peso, salteando las de `waiting` (vendidas completas que todavía no llegaron a
+    su primer nivel de recompra, ver `rebuy_levels()`). El objetivo se mide sobre el valor ACTUAL del plan (posiciones a precio
+    de hoy + efectivo), no sobre el capital inicial, para que las ganancias también se repartan."""
     value = {t: held.get(t, (0, None))[0] * (prices.get(t) or 0) for t in weights(plan, mode)}
     total = sum(value.values()) + cash
     rows = []
@@ -179,7 +203,8 @@ def reinvest_plan(plan: dict, mode: str, cash: float, prices: dict, held: dict) 
                      "gap_cop": total * w - value[t], "price_cop": prices.get(t), "buy_shares": 0, "buy_cost_cop": 0.0})
     left = cash
     for r in sorted(rows, key=lambda r: r["gap_cop"], reverse=True):
-        if r["gap_cop"] <= 0 or not r["price_cop"]:
+        r["waiting"] = r["ticker"] in waiting
+        if r["waiting"] or r["gap_cop"] <= 0 or not r["price_cop"]:
             continue
         n = shares_for_budget(min(r["gap_cop"], left), r["price_cop"]) or 0
         if n:

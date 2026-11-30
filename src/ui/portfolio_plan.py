@@ -7,13 +7,14 @@ import streamlit as st
 
 from src.config import PORTFOLIO_CDI_TICKERS
 from src.valuation.fair_value import PROVIDERS
-from src.portfolio import summarize_by_ticker
+from src.portfolio import buy_ceiling_summary, summarize_by_ticker
 from src.trading_plan import (
     allocation_rows,
     commission_cop,
     cycle_cash,
     load_plan,
     position_start_date,
+    rebuy_levels,
     reinvest_plan,
     runner_level,
     sale_levels,
@@ -72,6 +73,13 @@ def render_trading_plan(purchases: pd.DataFrame, sales: pd.DataFrame) -> None:
         held = {r.ticker: (int(r.shares), float(r.avg_price_cop)) for r in summary.itertuples() if r.ticker in tickers}
 
     rows = allocation_rows(plan, mode, prices, held)
+    # Vendidas completas (0 acciones hoy, con una salida registrada): se recompran por niveles,
+    # no al precio del día — ver la sección "🔁 Recompra" más abajo.
+    ceilings = buy_ceiling_summary(purchases, sales)
+    sold_out = (
+        {c.ticker: c for c in ceilings.itertuples() if c.basis == "venta neta" and c.ticker in tickers and c.ticker not in held}
+        if not ceilings.empty else {}
+    )
 
     # --- Compra ---
     st.markdown("#### 🛒 Compra: cuánto le toca a cada acción")
@@ -97,7 +105,8 @@ def render_trading_plan(purchases: pd.DataFrame, sales: pd.DataFrame) -> None:
             "Acciones para el monto": "—" if r["shares_for_budget"] is None else f"{r['shares_for_budget']:,}",
             "Costo con comisión": _money(r["cost_for_budget_cop"]),
             "Ya tenés": f"{r['shares_held']:,} ({_money(r['held_value_cop'])})" if r["shares_held"] else "—",
-            "Faltan por comprar": f"{r['shares_missing']:,}" if r["shares_missing"] else "✅ completo",
+            "Faltan por comprar": "🔁 por niveles (ver Recompra)" if r["ticker"] in sold_out
+            else (f"{r['shares_missing']:,}" if r["shares_missing"] else "✅ completo"),
             "Volumen diario (20 ruedas)": liquidity,
         })
     st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
@@ -185,10 +194,47 @@ def render_trading_plan(purchases: pd.DataFrame, sales: pd.DataFrame) -> None:
         st.caption(
             "No hay ventas en pérdida: si baja, se compra más para bajar el costo promedio. Si todas "
             f"tus acciones tocaran todos sus niveles de compra harían falta **{_money(extra_cop)}** "
-            "adicionales (comisiones incluidas), fuera de los 80 M del plan."
+            f"adicionales (comisiones incluidas), fuera de los {_money(plan['capital_total'])} del plan."
         )
-    if pending:
-        st.caption(f"Sin comprar todavía: {', '.join(pending)} — aparecen acá cuando registres la compra.")
+    # --- Recompra de las vendidas completas (regla del usuario, 2026-11-30) ---
+    waiting = set()
+    if sold_out:
+        st.markdown("#### 🔁 Recompra — las que vendiste completas")
+        st.caption(
+            "No se recompran al precio del día: se usan los mismos niveles de \"Si baja\" de cada acción, pero "
+            "sobre tu **precio de salida neto** (venta menos comisión) en vez del costo promedio, con su monto "
+            "objetivo repartido entre los niveles. ⚡ = el precio de hoy ya llegó a ese nivel. Mientras no "
+            "llegue al primero, su parte no entra en la reinversión del efectivo."
+        )
+        rebuy_rows = []
+        for r in rows:
+            c = sold_out.get(r["ticker"])
+            if c is None:
+                continue
+            price = r["price_cop"]
+            levels = rebuy_levels(plan, r["ticker"], c.ceiling_cop, r["budget_cop"], price)
+            if not levels or not levels[0]["reached"]:
+                waiting.add(r["ticker"])
+            exit_date = c.exit_date.isoformat() if hasattr(c.exit_date, "isoformat") else str(c.exit_date)
+            row = {
+                "Acción": r["ticker"],
+                "Vendiste": exit_date,
+                "Salida neta": _money(c.ceiling_cop),
+                "Hoy": "—" if not price else f"{_money(price)} ({price / c.ceiling_cop - 1:+.1%})",
+            }
+            for i, lv in enumerate(levels, 1):
+                mark = "⚡ " if lv["reached"] else ""
+                what = f"comprar {lv['shares']:,} acc. · {_money(lv['cost_cop'])}" if lv["shares"] else "monto no alcanza para 1 acc."
+                row[f"Nivel {i}"] = f"{mark}{lv['mult'] - 1:+.0%} → {_money(lv['price_cop'])} · {what}"
+            n = sum(lv["shares"] for lv in levels)
+            cost = sum(lv["cost_cop"] for lv in levels)
+            row["Total"] = f"{n:,} acc. · {_money(cost)}" + (f" · promedio {_money(cost / n)}" if n else "")
+            rebuy_rows.append(row)
+        st.dataframe(pd.DataFrame(rebuy_rows), hide_index=True, width="stretch")
+
+    never = [t for t in pending if t not in sold_out]
+    if never:
+        st.caption(f"Sin comprar todavía: {', '.join(never)} — aparecen acá cuando registres la compra.")
 
     # --- Reinversión ---
     st.markdown("#### ♻️ Efectivo por reinvertir")
@@ -202,14 +248,15 @@ def render_trading_plan(purchases: pd.DataFrame, sales: pd.DataFrame) -> None:
         st.info("Todavía no hay efectivo de ventas del plan. Cuando vendas un tramo, acá aparece a qué acciones va.")
     else:
         st.metric("Efectivo disponible del ciclo", _money(cash))
-        reinv = reinvest_plan(plan, mode, cash, prices, held)
+        reinv = reinvest_plan(plan, mode, cash, prices, held, waiting)
         st.dataframe(pd.DataFrame([{
             "Acción": r["ticker"],
             "Peso objetivo": f"{r['weight']:.0%}",
             "Valor hoy": _money(r["value_cop"]),
             "Objetivo": _money(r["target_cop"]),
             "Le falta": _money(max(r["gap_cop"], 0)),
-            "Comprar": f"{r['buy_shares']:,} acc. · {_money(r['buy_cost_cop'])}" if r["buy_shares"] else "—",
+            "Comprar": "⏳ esperando nivel de recompra" if r["waiting"]
+            else (f"{r['buy_shares']:,} acc. · {_money(r['buy_cost_cop'])}" if r["buy_shares"] else "—"),
         } for r in sorted(reinv, key=lambda r: r["gap_cop"], reverse=True)]), hide_index=True, width="stretch")
         left = cash - sum(r["buy_cost_cop"] for r in reinv)
         st.caption(f"Sobrante sin asignar (no alcanza para una acción entera donde falta): {_money(left)}.")
