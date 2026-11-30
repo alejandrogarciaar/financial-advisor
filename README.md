@@ -36,6 +36,30 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+### Nueva interfaz del Portafolio (FastAPI + React)
+
+Desde el 2026-11-30 el Portafolio también tiene una interfaz web responsive, pensada para el
+celular: Cartera, Plan de compra y venta (con Recompra) y Movimientos, más un formulario para
+registrar compras y ventas. Las otras pestañas siguen solo en Streamlit.
+
+```
+./scripts/run_web.sh          # compila web/ si cambió y levanta la API en el puerto 8502
+```
+
+Desde el celular, en la misma red Wi-Fi: `http://<ip-de-la-mac>:8502`. Necesita Node ≥ 20 para
+compilar el frontend. Solo para uso local: no tiene login y registra movimientos reales.
+
+- `api/main.py` — FastAPI. No reimplementa cálculos: usa `src/portfolio.py` y `src/trading_plan.py`.
+  Precios en paralelo con caché de 60 s y single-flight (pedidos simultáneos comparten una sola
+  consulta a Yahoo); si Yahoo falla devuelve el último precio conocido. Las escrituras toman un
+  candado (`asyncio.Lock` + `flock` sobre `portfolio_data/.write.lock`) y releen el JSON adentro,
+  así dos registros simultáneos no se pisan. Streamlit y el bot todavía no toman ese candado.
+  Documentación interactiva en `/api/docs`.
+- `web/` — Vite + React + TypeScript + Tailwind + shadcn/ui (Base UI). TanStack Query para los
+  datos: refresco cada minuto y al volver a la pestaña, sin pantallazos en blanco, y las
+  compras/ventas nunca se reintentan solas. Desarrollo con recarga en caliente: levantar la API
+  y `cd web && npm run dev` (puerto 5173, con proxy de `/api` al 8502).
+
 ### Requisito previo: el paquete privado `portfolio`
 
 `requirements.txt` **no** alcanza. La lógica de costo promedio / ganancias realizadas vive en el

@@ -12,3 +12,9 @@ streamlit.port
 *.zip
 /zips/
 .portfolio_repo/
+
+# Nueva interfaz web (api/ + web/)
+web/node_modules/
+web/dist/
+portfolio_data/.write.lock
+web.log
