@@ -99,5 +99,13 @@
     "commission_cop": 16570.75,
     "date": "2026-11-30",
     "time": "09:42"
+  },
+  {
+    "ticker": "GOOGLCO",
+    "shares": 8,
+    "price_cop": 1016860.0,
+    "commission_cop": 12100.63,
+    "date": "2026-11-30",
+    "time": "13:53"
   }
 ]
