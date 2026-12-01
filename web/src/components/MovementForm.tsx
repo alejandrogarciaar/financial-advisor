@@ -187,7 +187,8 @@ export function MovementForm({ onDone }: { onDone: () => void }) {
           {kind === 'compra' && ceiling && effective && (
             <div className={cn('pt-1 text-xs', effective < ceiling.ceiling_cop ? 'text-gain' : 'text-loss')}>
               {effective < ceiling.ceiling_cop ? '🟢 Por debajo' : '⚠️ Por encima'} de tu tope de compra{' '}
-              {money(ceiling.ceiling_cop)} ({ceiling.basis === 'costo promedio' ? 'tu costo promedio' : 'tu salida neta'}).
+              {money(ceiling.ceiling_cop)} (5% bajo {ceiling.basis === 'costo promedio' ? 'tu costo promedio' : 'tu salida neta'} de{' '}
+              {money(ceiling.reference_cop)}).
               Con comisión pagas {money(effective)} por acción.
             </div>
           )}

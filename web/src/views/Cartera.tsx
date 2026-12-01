@@ -94,7 +94,7 @@ function Ceilings({ ceilings }: { ceilings: Ceiling[] }) {
   return (
     <Section
       title="🔁 Tope de compra"
-      description="Máximo para comprar: tu costo promedio si la tienes, tu precio de salida neto si la vendiste completa."
+      description="Máximo para comprar: 5% por debajo de tu costo promedio si la tienes, o de tu precio de salida neto si la vendiste completa."
     >
       {ceilings.length === 0 ? (
         <Empty>Sin topes todavía.</Empty>
@@ -113,7 +113,8 @@ function Ceilings({ ceilings }: { ceilings: Ceiling[] }) {
                       </Badge>
                     </div>
                     <div className="text-muted-foreground mt-0.5 text-xs">
-                      Tope {money(c.ceiling_cop)} · hoy {money(c.price_cop)}
+                      Tope {money(c.ceiling_cop)} · {c.basis === 'costo promedio' ? 'costo' : 'salida'} {money(c.reference_cop)} · hoy{' '}
+                      {money(c.price_cop)}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">

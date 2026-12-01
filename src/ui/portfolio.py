@@ -465,9 +465,9 @@ def _render_rebuy_ceilings(purchases: pd.DataFrame, sales: pd.DataFrame) -> None
     st.divider()
     st.subheader("🔁 Tope de compra")
     st.caption(
-        "El máximo para comprar cada acción. Si la tenés hoy, es tu costo promedio (con la "
-        "comisión de compra): comprar por debajo baja tu promedio. Si la vendiste por completo, es "
-        "el precio al que saliste (promedio de esa salida, neto de la comisión de venta): la idea "
+        "El máximo para comprar cada acción: 5% por debajo de tu referencia. Si la tenés hoy, la "
+        "referencia es tu costo promedio (con la comisión de compra): comprar por debajo baja tu "
+        "promedio. Si la vendiste por completo, es el precio al que saliste (promedio de esa salida, neto de la comisión de venta): la idea "
         "es reinvertir esa plata comprando más barato de lo que vendiste; si vendiste completo más "
         "de una vez, manda la salida más reciente. Es tu regla de disciplina, no una señal "
         "validada con backtest."
@@ -497,7 +497,8 @@ def _render_rebuy_ceilings(purchases: pd.DataFrame, sales: pd.DataFrame) -> None
         {
             "Ticker": ceilings["ticker"],
             "Referencia": held.map({True: "En cartera · costo promedio", False: "Vendida · salida neta"}),
-            "Tope (COP)": ceilings["ceiling_cop"].map(_fmt_money),
+            "Referencia (COP)": ceilings["reference_cop"].map(_fmt_money),
+            "Tope −5% (COP)": ceilings["ceiling_cop"].map(_fmt_money),
             "Precio hoy (COP)": current.map(_fmt_money),
             "Hoy vs. tope": gap.map(lambda v: f"{v:+.1%}" if pd.notna(v) else "—"),
             "Estado": gap.map(_status),

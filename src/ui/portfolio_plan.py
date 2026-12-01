@@ -208,13 +208,13 @@ def render_trading_plan(purchases: pd.DataFrame, sales: pd.DataFrame) -> None:
             if c is None:
                 continue
             price = r["price_cop"]
-            levels = rebuy_levels(plan, r["ticker"], c.ceiling_cop, r["budget_cop"], price)
+            levels = rebuy_levels(plan, r["ticker"], c.reference_cop, r["budget_cop"], price)
             exit_date = c.exit_date.isoformat() if hasattr(c.exit_date, "isoformat") else str(c.exit_date)
             row = {
                 "Acción": r["ticker"],
                 "Vendiste": exit_date,
-                "Salida neta": _money(c.ceiling_cop),
-                "Hoy": "—" if not price else f"{_money(price)} ({price / c.ceiling_cop - 1:+.1%})",
+                "Salida neta": _money(c.reference_cop),
+                "Hoy": "—" if not price else f"{_money(price)} ({price / c.reference_cop - 1:+.1%})",
             }
             for i, lv in enumerate(levels, 1):
                 mark = "⚡ " if lv["reached"] else ""

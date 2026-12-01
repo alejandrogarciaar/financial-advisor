@@ -299,10 +299,10 @@ async def plan_view(mode: Literal["base", "agresiva"] = Query("base")) -> dict:
         c = sold_out.get(r["ticker"])
         if c is None:
             continue
-        levels = rebuy_levels(plan, r["ticker"], c["ceiling_cop"], r["budget_cop"], r["price_cop"])
+        levels = rebuy_levels(plan, r["ticker"], c["reference_cop"], r["budget_cop"], r["price_cop"])
         rebuys.append({
             "ticker": r["ticker"], "label": label(r["ticker"]), "exit_date": c["exit_date"],
-            "reference_cop": c["ceiling_cop"], "price_cop": r["price_cop"],
+            "reference_cop": c["reference_cop"], "price_cop": r["price_cop"],
             "levels": [{k: _clean(v) for k, v in lv.items()} for lv in levels],
         })
 

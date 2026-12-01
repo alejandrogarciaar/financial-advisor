@@ -21,6 +21,7 @@ export type Ceiling = {
   ticker: string
   label: string
   basis: 'costo promedio' | 'venta neta'
+  reference_cop: number
   ceiling_cop: number
   shares_held_now: number
   exit_date: string | null

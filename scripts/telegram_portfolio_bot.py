@@ -291,7 +291,7 @@ def _ask_confirm(chat_id: int, session: dict) -> None:
         found = _buy_ceiling(session["ticker"])
         if found is not None:
             ceiling, basis = found
-            basis_label = "tu costo promedio" if basis == "costo promedio" else "tu precio de salida neto"
+            basis_label = "5% bajo tu costo promedio" if basis == "costo promedio" else "5% bajo tu precio de salida neto"
             effective = session["price_cop"] + session["commission_cop"] / session["shares"]
             if effective >= ceiling:
                 resumen += (
