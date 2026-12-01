@@ -258,5 +258,13 @@
     "commission_cop": 7437.5,
     "date": "2026-12-01",
     "time": "10:35"
+  },
+  {
+    "ticker": "MSFTCO",
+    "shares": 3,
+    "price_cop": 1679840.0,
+    "commission_cop": 7496.29,
+    "date": "2026-12-01",
+    "time": "10:45"
   }
 ]
