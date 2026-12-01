@@ -10,61 +10,56 @@
     "Usar el precio promedio real de compra, incluyendo comisiones, para calcular las salidas.",
     "No asumir que el precio en COP equivale directamente al precio estadounidense en USD.",
     "Revisar la cartera cada 6 o 12 meses.",
-    "No vender en pérdida: si una acción cae a sus niveles de compra, promediar a la baja con la cantidad indicada (decisión del usuario, 2026-11-25)."
+    "No vender en pérdida: si una acción cae a sus niveles de compra, promediar a la baja con la cantidad indicada (decisión del usuario, 2026-11-25).",
+    "GE Vernova (GEVCO) salió del plan porque no está disponible en Trii; su 15% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01)."
   ],
   "base_allocation": [
     {
       "symbol": "NVDACO",
       "instrument": "NVIDIA",
-      "weight_percent": 20
+      "weight_percent": 23.53
     },
     {
       "symbol": "NUCO",
       "instrument": "Nu Holdings",
-      "weight_percent": 10
+      "weight_percent": 11.77
     },
     {
       "symbol": "MSFTCO",
       "instrument": "Microsoft",
-      "weight_percent": 10
+      "weight_percent": 11.76
     },
     {
       "symbol": "GOOGLCO",
       "instrument": "Alphabet A",
-      "weight_percent": 10
+      "weight_percent": 11.76
     },
     {
       "symbol": "AMZNCO",
       "instrument": "Amazon",
-      "weight_percent": 5
+      "weight_percent": 5.88
     },
     {
       "symbol": "KOCO",
       "instrument": "Coca-Cola",
-      "weight_percent": 15
+      "weight_percent": 17.65
     },
     {
       "symbol": "PFECO",
       "instrument": "Pfizer",
-      "weight_percent": 15
-    },
-    {
-      "symbol": "GEVCO",
-      "instrument": "GE Vernova",
-      "weight_percent": 15
+      "weight_percent": 17.65
     }
   ],
   "aggressive_allocation": {
     "description": "Usar únicamente si se acepta mayor concentración tecnológica.",
     "weights_percent": {
-      "NVDACO": 30,
-      "NUCO": 10,
-      "MSFTCO": 5,
-      "GOOGLCO": 5,
-      "AMZNCO": 5,
-      "KOCO": 15,
-      "PFECO": 15,
-      "GEVCO": 15
+      "NVDACO": 35.3,
+      "NUCO": 11.76,
+      "MSFTCO": 5.88,
+      "GOOGLCO": 5.88,
+      "AMZNCO": 5.88,
+      "KOCO": 17.65,
+      "PFECO": 17.65
     }
   },
   "sale_plan": {
@@ -223,32 +218,6 @@
         "average_down": [
           [
             0.8,
-            50
-          ]
-        ]
-      },
-      "GEVCO": {
-        "take_profit": [
-          [
-            1.25,
-            25
-          ],
-          [
-            1.4,
-            35
-          ],
-          [
-            1.55,
-            40
-          ]
-        ],
-        "average_down": [
-          [
-            0.85,
-            50
-          ],
-          [
-            0.75,
             50
           ]
         ]

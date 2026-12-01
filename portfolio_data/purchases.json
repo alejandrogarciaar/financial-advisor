@@ -242,5 +242,21 @@
     "commission_cop": 7437.5,
     "date": "2026-11-26",
     "time": "14:31"
+  },
+  {
+    "ticker": "PFECO",
+    "shares": 42,
+    "price_cop": 99980.0,
+    "commission_cop": 7437.5,
+    "date": "2026-12-01",
+    "time": "10:26"
+  },
+  {
+    "ticker": "NVDACO",
+    "shares": 5,
+    "price_cop": 552320.0,
+    "commission_cop": 7437.5,
+    "date": "2026-12-01",
+    "time": "10:35"
   }
 ]
