@@ -12,55 +12,50 @@
     "Revisar la cartera cada 6 o 12 meses.",
     "No vender en pérdida: si una acción cae a sus niveles de compra, promediar a la baja con la cantidad indicada (decisión del usuario, 2026-11-25).",
     "GE Vernova (GEVCO) salió del plan porque no está disponible en Trii; su 15% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01).",
-    "El efectivo disponible y cuándo/cuántas acciones comprar lo decide el usuario; el plan solo muestra pesos, metas y niveles (decisión del usuario, 2026-12-01)."
+    "El efectivo disponible y cuándo/cuántas acciones comprar lo decide el usuario; el plan solo muestra pesos, metas y niveles (decisión del usuario, 2026-12-01).",
+    "Coca-Cola (KOCO) salió del plan; su 17,65% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01)."
   ],
   "base_allocation": [
     {
       "symbol": "NVDACO",
       "instrument": "NVIDIA",
-      "weight_percent": 23.53
+      "weight_percent": 28.57
     },
     {
       "symbol": "NUCO",
       "instrument": "Nu Holdings",
-      "weight_percent": 11.77
+      "weight_percent": 14.28
     },
     {
       "symbol": "MSFTCO",
       "instrument": "Microsoft",
-      "weight_percent": 11.76
+      "weight_percent": 14.29
     },
     {
       "symbol": "GOOGLCO",
       "instrument": "Alphabet A",
-      "weight_percent": 11.76
+      "weight_percent": 14.29
     },
     {
       "symbol": "AMZNCO",
       "instrument": "Amazon",
-      "weight_percent": 5.88
-    },
-    {
-      "symbol": "KOCO",
-      "instrument": "Coca-Cola",
-      "weight_percent": 17.65
+      "weight_percent": 7.14
     },
     {
       "symbol": "PFECO",
       "instrument": "Pfizer",
-      "weight_percent": 17.65
+      "weight_percent": 21.43
     }
   ],
   "aggressive_allocation": {
     "description": "Usar únicamente si se acepta mayor concentración tecnológica.",
     "weights_percent": {
-      "NVDACO": 35.3,
-      "NUCO": 11.76,
-      "MSFTCO": 5.88,
-      "GOOGLCO": 5.88,
-      "AMZNCO": 5.88,
-      "KOCO": 17.65,
-      "PFECO": 17.65
+      "NVDACO": 42.86,
+      "NUCO": 14.29,
+      "MSFTCO": 7.14,
+      "GOOGLCO": 7.14,
+      "AMZNCO": 7.14,
+      "PFECO": 21.43
     }
   },
   "sale_plan": {
@@ -201,16 +196,6 @@
           ],
           [
             0.75,
-            50
-          ]
-        ]
-      },
-      "KOCO": {
-        "management": "Rebalancear si supera 20% de la cartera.",
-        "rebalance_above_percent": 20,
-        "average_down": [
-          [
-            0.85,
             50
           ]
         ]
