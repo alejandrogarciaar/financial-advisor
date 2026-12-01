@@ -69,7 +69,8 @@
       "Vender en tramos, no liquidar toda la posición en un único nivel.",
       "El último tramo no tiene precio techo: se activa al tocar el penúltimo objetivo y solo se vende si el precio cae el % indicado desde el máximo alcanzado (siempre por encima del costo promedio).",
       "Después de alcanzar el primer objetivo, no recomprar por encima del costo promedio.",
-      "Si una acción del plan se vende completa, no se recompra al precio del día: se recompra en sus mismos niveles de promediar a la baja tomando como P el precio de salida neto (venta menos comisión), con el monto objetivo de esa acción repartido según los % de cada nivel. (decisión del usuario, 2026-11-30)."
+      "Si una acción del plan se vende completa, no se recompra al precio del día: se recompra en sus mismos niveles de promediar a la baja tomando como P el precio de salida neto (venta menos comisión), con el monto objetivo de esa acción repartido según los % de cada nivel. (decisión del usuario, 2026-11-30).",
+      "En los niveles de promediar a la baja, un tercer valor fija las acciones a comprar en vez del % de la posición. MSFT: 3 acciones en cada nivel (decisión del usuario, 2026-12-01)."
     ],
     "by_ticker": {
       "NVDACO": {
@@ -142,11 +143,13 @@
         "average_down": [
           [
             0.88,
-            50
+            50,
+            3
           ],
           [
             0.8,
-            50
+            50,
+            3
           ]
         ]
       },

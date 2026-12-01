@@ -84,13 +84,17 @@ def sale_levels(plan: dict, ticker: str, base_price: float, shares: int, current
                     "action": f"Vender {pct}% de la posición", "shares": n})
     # Sin ventas en pérdida (decisión del usuario, 2026-11-25): al caer a P × nivel se COMPRA el %
     # indicado de la posición que haya en ese momento, y se muestra cómo queda el costo promedio.
+    # Un nivel puede traer un 3.er valor: acciones FIJAS a comprar (p. ej. MSFT [0.88, 50, 3]),
+    # en vez del % de la posición (decisión del usuario, 2026-12-01).
     held_now, avg_now = shares, base_price
-    for mult, pct in rule.get("average_down", []):
+    for mult, pct, *fixed in rule.get("average_down", []):
+        fixed_n = int(fixed[0]) if fixed else None
         price = base_price * mult
         lvl = {"kind": "compra", "mult": mult, "price_cop": price, "pct": pct,
-               "action": f"Comprar {pct}% más", "shares": None, "cost_cop": None, "new_avg_cop": None}
+               "action": f"Comprar {fixed_n} acciones" if fixed_n else f"Comprar {pct}% más",
+               "shares": fixed_n, "cost_cop": None, "new_avg_cop": None}
         if shares:
-            n = max(1, round(held_now * pct / 100))
+            n = fixed_n or max(1, round(held_now * pct / 100))
             cost = n * price + commission_cop(n * price)
             avg_now = (held_now * avg_now + cost) / (held_now + n)
             held_now += n
@@ -160,7 +164,7 @@ def rebuy_levels(plan: dict, ticker: str, reference_cop: float, budget_cop: floa
     `budget_cop` (su monto objetivo) repartido según el % de cada nivel. Acciones enteras con
     comisión incluida."""
     out = []
-    for mult, pct in plan["sale_plan"]["by_ticker"].get(ticker, {}).get("average_down", []):
+    for mult, pct, *_ in plan["sale_plan"]["by_ticker"].get(ticker, {}).get("average_down", []):
         price = reference_cop * mult
         amount = budget_cop * pct / 100
         n = shares_for_budget(amount, price) or 0
