@@ -47,7 +47,6 @@ export function Plan() {
       <AllocationSection rows={d.allocation} />
       <PositionsSection positions={d.positions} />
       <RebuySection rebuys={d.rebuys} />
-      <ReinvestSection d={d} />
       <div className="space-y-2">
         <Details title="📋 Reglas de ejecución">
           <Rules items={d.plan.execution_rules} />
@@ -265,53 +264,6 @@ function RebuySection({ rebuys }: { rebuys: Rebuy[] }) {
           )
         })}
       </div>
-    </Section>
-  )
-}
-
-function ReinvestSection({ d }: { d: PlanData }) {
-  const spent = d.reinvest.reduce((s, r) => s + r.buy_cost_cop, 0)
-  return (
-    <Section
-      title="♻️ Efectivo por reinvertir"
-      description={`Neto de ventas del plan desde el ${shortDate(d.plan.start_date)}, menos lo ya recomprado. Va primero a la más rezagada.`}
-    >
-      {d.cash_cop <= 0 ? (
-        <Empty>Todavía no hay efectivo de ventas del plan.</Empty>
-      ) : (
-        <Card size="sm">
-          <CardContent className="space-y-3">
-            <div className="flex items-baseline justify-between">
-              <span className="text-muted-foreground text-sm">Disponible</span>
-              <span className="text-xl font-semibold">{money(d.cash_cop)}</span>
-            </div>
-            <div className="divide-y">
-              {d.reinvest.map((r) => (
-                <div key={r.ticker} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <div>
-                    <span className="font-medium">{r.label}</span>{' '}
-                    <span className="text-muted-foreground text-xs">
-                      le falta {money(Math.max(r.gap_cop, 0))}
-                    </span>
-                  </div>
-                  <div className="text-right text-xs">
-                    {r.waiting ? (
-                      <span className="text-muted-foreground">⏳ esperando nivel de recompra</span>
-                    ) : r.buy_shares ? (
-                      <span className="font-medium">
-                        comprar {r.buy_shares} acc · {money(r.buy_cost_cop)}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="text-muted-foreground text-xs">Sobrante sin asignar: {money(d.cash_cop - spent)}</div>
-          </CardContent>
-        </Card>
-      )}
     </Section>
   )
 }

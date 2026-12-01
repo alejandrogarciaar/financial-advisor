@@ -53,11 +53,9 @@ from src.trading_plan import (
     COMMISSION_MIN_COP,
     COMMISSION_RATE,
     allocation_rows,
-    cycle_cash,
     load_plan,
     position_start_date,
     rebuy_levels,
-    reinvest_plan,
     runner_level,
     sale_levels,
 )
@@ -296,22 +294,17 @@ async def plan_view(mode: Literal["base", "agresiva"] = Query("base")) -> dict:
             if rule.get("rebalance_above_percent") and sum(x["held_value_cop"] or 0 for x in rows) else None,
         })
 
-    waiting, rebuys = set(), []
+    rebuys = []
     for r in rows:
         c = sold_out.get(r["ticker"])
         if c is None:
             continue
         levels = rebuy_levels(plan, r["ticker"], c["ceiling_cop"], r["budget_cop"], r["price_cop"])
-        if not levels or not levels[0]["reached"]:
-            waiting.add(r["ticker"])
         rebuys.append({
             "ticker": r["ticker"], "label": label(r["ticker"]), "exit_date": c["exit_date"],
             "reference_cop": c["ceiling_cop"], "price_cop": r["price_cop"],
             "levels": [{k: _clean(v) for k, v in lv.items()} for lv in levels],
         })
-
-    cash = cycle_cash(plan, purchases, sales)
-    reinvest = reinvest_plan(plan, mode, cash, prices, held, waiting) if cash > 0 else []
 
     return {
         "as_of": datetime.now().isoformat(timespec="seconds"),
@@ -323,9 +316,6 @@ async def plan_view(mode: Literal["base", "agresiva"] = Query("base")) -> dict:
         "positions": positions,
         "rebuys": rebuys,
         "never_bought": [t for t in tickers if t not in held and t not in sold_out],
-        "cash_cop": cash,
-        "reinvest": sorted(({**{k: _clean(v) for k, v in r.items()}, "label": label(r["ticker"])} for r in reinvest),
-                           key=lambda r: r["gap_cop"], reverse=True),
     }
 
 

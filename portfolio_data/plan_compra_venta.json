@@ -11,7 +11,8 @@
     "No asumir que el precio en COP equivale directamente al precio estadounidense en USD.",
     "Revisar la cartera cada 6 o 12 meses.",
     "No vender en pérdida: si una acción cae a sus niveles de compra, promediar a la baja con la cantidad indicada (decisión del usuario, 2026-11-25).",
-    "GE Vernova (GEVCO) salió del plan porque no está disponible en Trii; su 15% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01)."
+    "GE Vernova (GEVCO) salió del plan porque no está disponible en Trii; su 15% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01).",
+    "El efectivo disponible y cuándo/cuántas acciones comprar lo decide el usuario; el plan solo muestra pesos, metas y niveles (decisión del usuario, 2026-12-01)."
   ],
   "base_allocation": [
     {
@@ -67,9 +68,8 @@
     "general_rules": [
       "Vender en tramos, no liquidar toda la posición en un único nivel.",
       "El último tramo no tiene precio techo: se activa al tocar el penúltimo objetivo y solo se vende si el precio cae el % indicado desde el máximo alcanzado (siempre por encima del costo promedio).",
-      "Lo vendido va a efectivo y se reinvierte por pesos objetivo: primero en las acciones del plan que estén por debajo de su peso.",
       "Después de alcanzar el primer objetivo, no recomprar por encima del costo promedio.",
-      "Si una acción del plan se vende completa, no se recompra al precio del día: se recompra en sus mismos niveles de promediar a la baja tomando como P el precio de salida neto (venta menos comisión), con el monto objetivo de esa acción repartido según los % de cada nivel. Mientras no llegue al primer nivel, su parte no entra en la reinversión del efectivo (decisión del usuario, 2026-11-30)."
+      "Si una acción del plan se vende completa, no se recompra al precio del día: se recompra en sus mismos niveles de promediar a la baja tomando como P el precio de salida neto (venta menos comisión), con el monto objetivo de esa acción repartido según los % de cada nivel. (decisión del usuario, 2026-11-30)."
     ],
     "by_ticker": {
       "NVDACO": {

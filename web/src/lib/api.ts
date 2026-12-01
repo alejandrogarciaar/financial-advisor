@@ -141,18 +141,6 @@ export type Rebuy = {
   levels: RebuyLevel[]
 }
 
-export type Reinvest = {
-  ticker: string
-  label: string
-  weight: number
-  value_cop: number
-  target_cop: number
-  gap_cop: number
-  buy_shares: number
-  buy_cost_cop: number
-  waiting: boolean
-}
-
 export type PlanData = {
   as_of: string
   plan: {
@@ -171,8 +159,6 @@ export type PlanData = {
   positions: PlanPosition[]
   rebuys: Rebuy[]
   never_bought: string[]
-  cash_cop: number
-  reinvest: Reinvest[]
 }
 
 export type Movement = {

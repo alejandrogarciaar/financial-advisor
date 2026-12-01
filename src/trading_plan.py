@@ -150,22 +150,6 @@ def runner_level(plan: dict, ticker: str, avg_cost: float, runner_shares: int | 
     }
 
 
-def cycle_cash(plan: dict, purchases, sales) -> float:
-    """Efectivo del ciclo: lo neto recibido por ventas de acciones del plan desde `start_date`,
-    menos lo que ya se volvió a comprar en acciones del plan DESPUÉS de la primera de esas ventas
-    (reinversión o promediar a la baja). Nunca negativo."""
-    start = plan.get("start_date")
-    tickers = {a["symbol"] for a in plan["base_allocation"]}
-    if sales is None or sales.empty or not start:
-        return 0.0
-    s = sales[sales["ticker"].isin(tickers) & (sales["date"].astype(str) >= start)]
-    if s.empty:
-        return 0.0
-    proceeds = float((s["shares"] * s["price_cop"] - s["commission_cop"]).sum())
-    first_sale = str(s["date"].min())
-    p = purchases[purchases["ticker"].isin(tickers) & (purchases["date"].astype(str) > first_sale)] if not purchases.empty else purchases
-    spent = float((p["shares"] * p["price_cop"] + p["commission_cop"]).sum()) if not p.empty else 0.0
-    return max(proceeds - spent, 0.0)
 
 
 def rebuy_levels(plan: dict, ticker: str, reference_cop: float, budget_cop: float,
@@ -187,28 +171,3 @@ def rebuy_levels(plan: dict, ticker: str, reference_cop: float, budget_cop: floa
             "reached": (current_price <= price) if current_price else None,
         })
     return out
-
-
-def reinvest_plan(plan: dict, mode: str, cash: float, prices: dict, held: dict,
-                  waiting: frozenset | set = frozenset()) -> list[dict]:
-    """Reparte `cash` en acciones enteras hacia los pesos objetivo, empezando por la acción más
-    por debajo de su peso, salteando las de `waiting` (vendidas completas que todavía no llegaron a
-    su primer nivel de recompra, ver `rebuy_levels()`). El objetivo se mide sobre el valor ACTUAL del plan (posiciones a precio
-    de hoy + efectivo), no sobre el capital inicial, para que las ganancias también se repartan."""
-    value = {t: held.get(t, (0, None))[0] * (prices.get(t) or 0) for t in weights(plan, mode)}
-    total = sum(value.values()) + cash
-    rows = []
-    for t, w in weights(plan, mode).items():
-        rows.append({"ticker": t, "weight": w, "value_cop": value[t], "target_cop": total * w,
-                     "gap_cop": total * w - value[t], "price_cop": prices.get(t), "buy_shares": 0, "buy_cost_cop": 0.0})
-    left = cash
-    for r in sorted(rows, key=lambda r: r["gap_cop"], reverse=True):
-        r["waiting"] = r["ticker"] in waiting
-        if r["waiting"] or r["gap_cop"] <= 0 or not r["price_cop"]:
-            continue
-        n = shares_for_budget(min(r["gap_cop"], left), r["price_cop"]) or 0
-        if n:
-            cost = n * r["price_cop"] + commission_cop(n * r["price_cop"])
-            r["buy_shares"], r["buy_cost_cop"] = n, cost
-            left -= cost
-    return rows
