@@ -282,5 +282,13 @@
     "commission_cop": 7437.5,
     "date": "2026-12-02",
     "time": "14:26"
+  },
+  {
+    "ticker": "IBITCO",
+    "shares": 200,
+    "price_cop": 106640.0,
+    "commission_cop": 31725.4,
+    "date": "2026-12-03",
+    "time": "10:20"
   }
 ]
