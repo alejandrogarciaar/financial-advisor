@@ -44,7 +44,7 @@ export function Plan() {
         {mode === 'agresiva' && <p className="text-warn text-sm">⚠️ {d.aggressive_description}</p>}
         <Summary d={d} />
       </div>
-      <AllocationSection rows={d.allocation} />
+      <AllocationSection rows={d.allocation} pendingWeight={d.pending_weight} />
       <PositionsSection positions={d.positions} />
       <RebuySection rebuys={d.rebuys} />
       <div className="space-y-2">
@@ -74,7 +74,7 @@ function Summary({ d }: { d: PlanData }) {
   )
 }
 
-function AllocationSection({ rows }: { rows: Allocation[] }) {
+function AllocationSection({ rows, pendingWeight }: { rows: Allocation[]; pendingWeight: string[] }) {
   return (
     <Section title="🛒 Compra" description="Cuánto le toca a cada acción y cuánto te falta (acciones enteras, comisión incluida).">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -114,6 +114,12 @@ function AllocationSection({ rows }: { rows: Allocation[] }) {
           )
         })}
       </div>
+      {pendingWeight.length > 0 && (
+        <p className="text-muted-foreground text-xs">
+          ⏸️ Peso pendiente: {pendingWeight.join(', ')} — fuera de la meta de compra, pero con niveles de venta y de
+          promediar abajo.
+        </p>
+      )}
       <p className="text-muted-foreground text-xs">
         ⚠️ = menos de 100 acciones/día: una orden a mercado puede ejecutarse lejos del último precio, mejor orden límite.
       </p>

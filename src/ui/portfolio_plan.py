@@ -10,6 +10,7 @@ from src.valuation.fair_value import PROVIDERS
 from src.portfolio import buy_ceiling_summary, summarize_by_ticker
 from src.trading_plan import (
     allocation_rows,
+    pending_weight_tickers,
     commission_cop,
     load_plan,
     position_start_date,
@@ -108,6 +109,9 @@ def render_trading_plan(purchases: pd.DataFrame, sales: pd.DataFrame) -> None:
             "Volumen diario (20 ruedas)": liquidity,
         })
     st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
+    pending_w = pending_weight_tickers(plan)
+    if pending_w:
+        st.caption(f"⏸️ Peso pendiente (fuera de la meta de compra, pero con niveles abajo): {', '.join(pending_w)}.")
     n_ops = sum(1 for r in rows if r["shares_missing"])
     st.caption(
         "Acciones enteras: el monto no se usa al peso exacto y el sobrante queda en efectivo. "
@@ -131,7 +135,7 @@ def render_trading_plan(purchases: pd.DataFrame, sales: pd.DataFrame) -> None:
         "indicado desde su máximo (🟢 = ya activo). Así no se corta a una ganadora que sigue subiendo."
     )
     sale_rows, pending, extra_cop = [], [], 0.0
-    for r in rows:
+    for r in rows + [{"ticker": t, "price_cop": prices.get(t), "held_value_cop": None} for t in pending_w]:
         t = r["ticker"]
         shares, avg = held.get(t, (0, None))
         if not shares:

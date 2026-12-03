@@ -160,6 +160,7 @@ export type PlanData = {
   positions: PlanPosition[]
   rebuys: Rebuy[]
   never_bought: string[]
+  pending_weight: string[]
 }
 
 export type Movement = {

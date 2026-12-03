@@ -55,6 +55,7 @@ from src.trading_plan import (
     allocation_rows,
     load_plan,
     position_start_date,
+    pending_weight_tickers,
     rebuy_levels,
     runner_level,
     sale_levels,
@@ -271,8 +272,11 @@ async def plan_view(mode: Literal["base", "agresiva"] = Query("base")) -> dict:
                            "sold_out": r["ticker"] in sold_out,
                            "volume_shares": vol_shares, "volume_cop": vol_cop})
 
+    # Las de peso pendiente no tienen fila de compra, pero sí niveles de venta y de promediar.
+    pending_w = pending_weight_tickers(plan)
+    pos_rows = rows + [{"ticker": t, "price_cop": prices.get(t)} for t in pending_w]
     positions = []
-    for r in rows:
+    for r in pos_rows:
         t = r["ticker"]
         shares, avg = held.get(t, (0, None))
         if not shares:
@@ -315,7 +319,8 @@ async def plan_view(mode: Literal["base", "agresiva"] = Query("base")) -> dict:
         "allocation": allocation,
         "positions": positions,
         "rebuys": rebuys,
-        "never_bought": [t for t in tickers if t not in held and t not in sold_out],
+        "never_bought": [t for t in tickers if t not in held and t not in sold_out and t not in pending_w],
+        "pending_weight": [label(t) for t in pending_w],
     }
 
 

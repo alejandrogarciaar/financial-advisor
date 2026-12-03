@@ -32,7 +32,14 @@ def weights(plan: dict, mode: str) -> dict[str, float]:
         w = plan["aggressive_allocation"]["weights_percent"]
     else:
         w = {a["symbol"]: a["weight_percent"] for a in plan["base_allocation"]}
-    return {t: p / 100 for t, p in w.items()}
+    return {t: p / 100 for t, p in w.items() if p is not None}
+
+
+def pending_weight_tickers(plan: dict) -> list[str]:
+    """Acciones del plan con peso pendiente (`weight_percent: null`): tienen niveles de venta y
+    de promediar, pero no entran en la meta de compra ni en los pesos (p. ej. IBIT, decisión del
+    usuario 2026-12-03)."""
+    return [a["symbol"] for a in plan["base_allocation"] if a.get("weight_percent") is None]
 
 
 def shares_for_budget(budget_cop: float, price_cop: float | None) -> int | None:

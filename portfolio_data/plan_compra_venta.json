@@ -13,7 +13,8 @@
     "No vender en pérdida: si una acción cae a sus niveles de compra, promediar a la baja con la cantidad indicada (decisión del usuario, 2026-11-25).",
     "GE Vernova (GEVCO) salió del plan porque no está disponible en Trii; su 15% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01).",
     "El efectivo disponible y cuándo/cuántas acciones comprar lo decide el usuario; el plan solo muestra pesos, metas y niveles (decisión del usuario, 2026-12-01).",
-    "Coca-Cola (KOCO) salió del plan; su 17,65% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01)."
+    "Coca-Cola (KOCO) salió del plan; su 17,65% se repartió entre las demás en proporción a sus pesos (decisión del usuario, 2026-12-01).",
+    "IBIT (IBITCO, ETF de bitcoin) entra al plan con peso pendiente: no cuenta en la meta de compra; usa niveles amplios por su volatilidad — venta 1,3×/1,5×/1,8× (25/25/50%, último sin techo) y compra 0,80×/0,65× (decisión del usuario, 2026-12-03)."
   ],
   "base_allocation": [
     {
@@ -45,6 +46,11 @@
       "symbol": "PFECO",
       "instrument": "Pfizer",
       "weight_percent": 21.43
+    },
+    {
+      "symbol": "IBITCO",
+      "instrument": "iShares Bitcoin Trust",
+      "weight_percent": null
     }
   ],
   "aggressive_allocation": {
@@ -206,6 +212,32 @@
         "average_down": [
           [
             0.8,
+            50
+          ]
+        ]
+      },
+      "IBITCO": {
+        "take_profit": [
+          [
+            1.3,
+            25
+          ],
+          [
+            1.5,
+            25
+          ],
+          [
+            1.8,
+            50
+          ]
+        ],
+        "average_down": [
+          [
+            0.8,
+            50
+          ],
+          [
+            0.65,
             50
           ]
         ]
