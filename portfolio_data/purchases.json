@@ -338,5 +338,13 @@
     "commission_cop": 7437.5,
     "date": "2026-12-07",
     "time": "13:48"
+  },
+  {
+    "ticker": "PFECO",
+    "shares": 18,
+    "price_cop": 100000.0,
+    "commission_cop": 7437.5,
+    "date": "2026-12-07",
+    "time": "15:08"
   }
 ]
