@@ -314,5 +314,13 @@
     "commission_cop": 7437.5,
     "date": "2026-12-07",
     "time": "10:22"
+  },
+  {
+    "ticker": "NUCO",
+    "shares": 50,
+    "price_cop": 42580.0,
+    "commission_cop": 7437.5,
+    "date": "2026-12-07",
+    "time": "10:32"
   }
 ]
