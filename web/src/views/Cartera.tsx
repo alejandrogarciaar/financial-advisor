@@ -65,20 +65,26 @@ function Positions({ positions }: { positions: Position[] }) {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-semibold">{money(p.current_value_cop)}</div>
-                    <div className={cn('text-xs font-medium', tone(p.return_pct))}>
-                      {signedMoney(p.gain_cop)} ({pct(p.return_pct)})
+                    <div className={cn('text-2xl leading-none font-semibold tabular-nums', tone(p.return_pct))}>
+                      {pct(p.return_pct)}
+                    </div>
+                    <div className={cn('mt-1 text-xs font-medium tabular-nums', tone(p.return_pct))}>
+                      {signedMoney(p.gain_cop)}
                     </div>
                   </div>
                 </div>
-                <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
+                <div className="text-muted-foreground grid grid-cols-3 gap-2 text-xs">
                   <div>
-                    Costo prom.
-                    <div className="text-foreground text-sm">{money(p.avg_price_cop)}</div>
+                    Precio prom.
+                    <div className="text-foreground text-base font-semibold tabular-nums">{money(p.avg_price_cop)}</div>
+                  </div>
+                  <div className="text-center">
+                    Precio hoy
+                    <div className="text-foreground text-base tabular-nums">{money(p.current_price_cop)}</div>
                   </div>
                   <div className="text-right">
-                    Precio hoy
-                    <div className="text-foreground text-sm">{money(p.current_price_cop)}</div>
+                    Valor
+                    <div className="text-foreground text-base tabular-nums">{money(p.current_value_cop)}</div>
                   </div>
                 </div>
               </CardContent>
