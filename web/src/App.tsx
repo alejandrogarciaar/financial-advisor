@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeftRight, Map, Moon, Plus, RefreshCw, Sun, Wallet } from 'lucide-react'
+import { ArrowLeftRight, Map, Moon, Plus, RefreshCw, Sun, TrendingUp, Wallet } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -11,12 +11,14 @@ import { cn } from '@/lib/utils'
 import { Cartera } from '@/views/Cartera'
 import { Movimientos } from '@/views/Movimientos'
 import { Plan } from '@/views/Plan'
+import { Proyeccion } from '@/views/Proyeccion'
 
-type View = 'cartera' | 'plan' | 'movimientos'
+type View = 'cartera' | 'plan' | 'proyeccion' | 'movimientos'
 
 const NAV: { id: View; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { id: 'cartera', label: 'Cartera', icon: Wallet },
   { id: 'plan', label: 'Plan', icon: Map },
+  { id: 'proyeccion', label: 'Proyección', icon: TrendingUp },
   { id: 'movimientos', label: 'Movimientos', icon: ArrowLeftRight },
 ]
 
@@ -87,6 +89,7 @@ export default function App() {
           <div key={view} className="animate-in fade-in-0 slide-in-from-bottom-1 duration-200">
             {view === 'cartera' && <Cartera />}
             {view === 'plan' && <Plan />}
+            {view === 'proyeccion' && <Proyeccion />}
             {view === 'movimientos' && <Movimientos />}
           </div>
         </main>
@@ -94,7 +97,7 @@ export default function App() {
 
       {/* Navegación inferior (celular) */}
       <nav className="bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-4">
           {NAV.map((n) => (
             <button
               key={n.id}

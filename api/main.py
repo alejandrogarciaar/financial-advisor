@@ -246,6 +246,99 @@ async def portfolio() -> dict:
     }
 
 
+# --------------------------------------------------------------------------- proyección (simulador)
+
+# Activo subyacente en EE. UU. de cada CDI, para traer las metas de precio de los analistas. Los
+# que no tienen meta de consenso (IBIT, CSPX) se proyectan con el crecimiento anual que elija el
+# usuario, e IBIT con un precio objetivo de Bitcoin.
+_BTC_TICKERS = {"IBITCO"}
+
+
+def _underlying(ticker: str) -> str | None:
+    if ticker in _BTC_TICKERS or ticker == "CSPXCO":
+        return None
+    return ticker[:-2] if ticker.endswith("CO") else ticker
+
+
+def _fetch_targets(us_ticker: str) -> dict | None:
+    import yfinance as yf
+
+    info = yf.Ticker(us_ticker).info or {}
+    price = info.get("currentPrice") or info.get("regularMarketPrice")
+    if not price:
+        return None
+    return {
+        "price_usd": float(price),
+        "target_mean_usd": info.get("targetMeanPrice"),
+        "target_low_usd": info.get("targetLowPrice"),
+        "target_high_usd": info.get("targetHighPrice"),
+        "analysts": info.get("numberOfAnalystOpinions"),
+        "recommendation": info.get("recommendationKey"),
+    }
+
+
+def _fetch_btc() -> float | None:
+    import yfinance as yf
+
+    hist = yf.Ticker("BTC-USD").history(period="5d")
+    return float(hist["Close"].iloc[-1]) if len(hist) else None
+
+
+_targets = AsyncTTLCache(ttl_seconds=6 * 3600, timeout_seconds=40)
+
+
+def _upside(target: float | None, price: float | None) -> float | None:
+    return (target / price - 1) if target and price else None
+
+
+@app.get("/api/projection")
+async def projection() -> dict:
+    """Insumos del simulador "¿cuánto puede valer en N años?": valor actual de cada posición y la
+    meta de precio a 12 meses del consenso de analistas (yfinance) de su acción en EE. UU. El
+    cálculo de escenarios vive en el frontend porque depende de supuestos que el usuario mueve."""
+    purchases, sales = load_purchases(), load_sales()
+    held = summarize_by_ticker(purchases, sales, {})
+    tickers = list(held["ticker"]) if not held.empty else []
+    prices = await get_prices(tickers)
+    summary = summarize_by_ticker(purchases, sales, {t: p for t, p in prices.items() if p is not None})
+
+    unders = {t: _underlying(t) for t in tickers}
+    us = [u for u in unders.values() if u]
+    fetched = await asyncio.gather(
+        *(_targets.get(u, lambda u=u: _fetch_targets(u)) for u in us),
+        _targets.get("BTC-USD", _fetch_btc),
+    )
+    targets = dict(zip(us, fetched[:-1]))
+
+    positions = []
+    for r in _records(summary):
+        t = r["ticker"]
+        u = unders.get(t)
+        tg = targets.get(u) or {}
+        price = tg.get("price_usd")
+        positions.append({
+            "ticker": t,
+            "label": label(t),
+            "kind": "btc" if t in _BTC_TICKERS else ("stock" if u else "etf"),
+            "underlying": u,
+            "shares": r["shares"],
+            "invested_cop": r["invested_cop"],
+            "value_cop": r["current_value_cop"],
+            "price_usd": price,
+            "target_mean_usd": tg.get("target_mean_usd"),
+            "upside_mean": _upside(tg.get("target_mean_usd"), price),
+            "upside_low": _upside(tg.get("target_low_usd"), price),
+            "upside_high": _upside(tg.get("target_high_usd"), price),
+            "analysts": tg.get("analysts"),
+            "recommendation": tg.get("recommendation"),
+        })
+    return {
+        "as_of": datetime.now().isoformat(timespec="seconds"),
+        "btc_usd": fetched[-1],
+        "positions": sorted(positions, key=lambda p: p["value_cop"] or 0, reverse=True),
+    }
+
+
 @app.get("/api/plan")
 async def plan_view(mode: Literal["base", "agresiva"] = Query("base")) -> dict:
     plan = load_plan()

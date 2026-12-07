@@ -20,6 +20,10 @@ export const usePlan = (mode: 'base' | 'agresiva') =>
     placeholderData: (prev) => prev, // al cambiar Base/Agresiva no se vacía la pantalla
   })
 
+// Metas de analistas: cambian poco, el API las cachea 6 h.
+export const useProjection = () =>
+  useQuery({ queryKey: ['projection'], queryFn: api.projection, staleTime: 10 * MINUTE })
+
 export const useMovements = () => useQuery({ queryKey: ['movements'], queryFn: api.movements })
 
 export const useMeta = () => useQuery({ queryKey: ['meta'], queryFn: api.meta, staleTime: Infinity })

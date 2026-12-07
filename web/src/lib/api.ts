@@ -206,10 +206,34 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
+export type ProjectionPosition = {
+  ticker: string
+  label: string
+  kind: 'stock' | 'btc' | 'etf'
+  underlying: string | null
+  shares: number
+  invested_cop: number
+  value_cop: number | null
+  price_usd: number | null
+  target_mean_usd: number | null
+  upside_mean: number | null
+  upside_low: number | null
+  upside_high: number | null
+  analysts: number | null
+  recommendation: string | null
+}
+
+export type ProjectionData = {
+  as_of: string
+  btc_usd: number | null
+  positions: ProjectionPosition[]
+}
+
 export const api = {
   meta: () => request<Meta>('/api/meta'),
   portfolio: () => request<PortfolioData>('/api/portfolio'),
   plan: (mode: 'base' | 'agresiva') => request<PlanData>(`/api/plan?mode=${mode}`),
+  projection: () => request<ProjectionData>('/api/projection'),
   movements: () => request<{ items: Movement[] }>('/api/movements'),
   addMovement: (kind: 'compra' | 'venta', body: MovementIn) =>
     request<{ ok: true }>(kind === 'compra' ? '/api/purchases' : '/api/sales', {
